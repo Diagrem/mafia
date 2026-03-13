@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마피아 직업 뽑기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    .title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.22);
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 10px;
+    }
+    .tab {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #1e293b;
+      color: #e2e8f0;
+      transition: 0.2s ease;
+    }
+    .tab:hover { transform: translateY(-1px); }
+    .tab.active {
+      background: #38bdf8;
+      color: #082f49;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .summary-box {
+      background: rgba(255,255,255,0.05);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 120px;
+    }
+    .summary-box h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .summary-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button.action {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    button.action:hover { transform: translateY(-1px); }
+    .primary { background: #22c55e; color: #052e16; }
+    .secondary { background: #334155; color: #f8fafc; }
+    .danger { background: #f59e0b; color: #451a03; }
+    .muted { background: #64748b; color: white; }
+    .status {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .draw-box {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.05);
+      border: 1px dashed rgba(255,255,255,0.18);
+      padding: 20px;
+    }
+    .role-label {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .role-name {
+      font-size: 42px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .role-desc {
+      color: #e2e8f0;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+    .hidden-card {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.8;
+    }
+    .footer-note {
+      color: #cbd5e1;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .done {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.18);
+      color: #bae6fd;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 700px) {
+      .summary { grid-template-columns: 1fr; }
+      .role-name { font-size: 34px; }
+      .title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">마피아 직업 뽑기</div>
+    <div class="subtitle">
+      인원수를 고르고, 직업을 섞은 뒤, 폰을 돌리면서 한 명씩 확인할 수 있는 웹페이지이다.<br>
+      각 사람은 자신의 직업을 보고 <b>가리기</b>를 누른 뒤 다음 사람에게 넘기면 된다.
+    </div>
+
+    <div class="card">
+      <div class="section-title">인원수 선택</div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">현재 세팅</div>
+      <div class="summary">
+        <div class="summary-box">
+          <h3>역할 구성</h3>
+          <ul id="roleSummary"></ul>
+        </div>
+        <div class="summary-box">
+          <h3>설명</h3>
+          <ul>
+            <li>중립 직업은 항상 <b>광대</b>로 고정된다.</li>
+            <li>일반 시민 자리는 필요할 때 <b>도둑</b>으로 대체해 사용한다.</li>
+            <li>직업뽑기를 누르면 이번 판의 역할 카드가 섞인다.</li>
+            <li>중복 없이 정해진 인원수만큼만 뽑히며, 모두 확인하면 종료된다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="control-row">
+        <button class="action primary" id="startBtn">직업뽑기 시작</button>
+        <button class="action secondary" id="reshuffleBtn">다시 섞기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="status" id="statusText">아직 시작 전</div>
+      <div class="draw-box" id="drawBox">
+        <div class="hidden-card">인원수를 선택한 뒤<br>직업뽑기 시작을 눌러줘</div>
+      </div>
+      <div class="control-row">
+        <button class="action primary" id="revealBtn" disabled>내 직업 확인</button>
+        <button class="action danger" id="hideBtn" disabled>가리기</button>
+        <button class="action muted" id="nextBtn" disabled>다음 사람</button>
+      </div>
+    </div>
+
+    <div class="card footer-note">
+      GitHub Pages에 올릴 때는 이 파일 이름을 <b>index.html</b>로 두면 바로 사용할 수 있다.<br>
+      직업 설명은 직업을 확인할 때 카드 아래에 같이 보이도록 넣어두었다. 역할 이름과 설명, 인원수별 구성을 바꾸고 싶으면 코드 안의 <b>ROLE_INFO</b>와 <b>SETUPS</b> 부분만 수정하면 된다.
+    </div>
+  </div>
+
+  <script>
+    const ROLE_INFO = {
+      "마피아": "밤에 다른 마피아들과 상의해 한 명을 제거한다.",
+      "마피아 보스": "마피아 팀이다. 경찰이 조사하면 시민으로 판정된다.",
+      "경찰": "밤마다 한 명을 조사해 마피아인지 확인한다.",
+      "의사": "밤마다 한 명을 선택해 그 사람을 살릴 수 있다.",
+      "기자": "사회자 룰에 따라 한 사람의 정체를 공개할 수 있는 정보형 직업이다.",
+      "정치인": "낮 투표에서 더 큰 영향력을 갖는 직업이다. 보통 2표로 운영한다.",
+      "연인": "두 명이 한 세트이다. 한 명이 죽으면 다른 한 명도 함께 죽는다.",
+      "군인": "한 번 정도 공격을 버티는 식으로 운영하기 좋은 방어형 직업이다.",
+      "도굴꾼": "죽은 사람의 직업이나 능력을 이어받는 식으로 운영할 수 있다.",
+      "광대": "낮 투표로 죽으면 혼자 승리하는 중립 직업이다.",
+      "도둑": "능력 없는 일반 시민 대신 넣는 변수형 직업이다. 사회자 룰에 따라 다른 사람의 직업을 훔치거나 바꾸는 방식으로 운영하면 된다. 복잡하면 그냥 특수 시민처럼 사용해도 된다."
+    };
+
+    const SETUPS = {
+      8: ["마피아", "마피아", "경찰", "의사", "기자", "정치인", "군인", "광대"],
+      9: ["마피아", "마피아", "마피아 보스", "경찰", "의사", "기자", "정치인", "군인", "광대"],
+      10: ["마피아", "마피아", "마피아 보스", "경찰", "의사", "기자", "정치인", "연인", "연인", "광대"],
+      11: ["마피아", "마피아", "마피아 보스", "경찰", "의사", "기자", "정치인", "연인", "연인", "군인", "광대"],
+      12: ["마피아", "마피아", "마피아", "마피아 보스", "경찰", "의사", "기자", "정치인", "연인", "연인", "도둑", "광대"],
+      13: ["마피아", "마피아", "마피아", "마피아 보스", "경찰", "의사", "기자", "정치인", "연인", "연인", "군인", "도둑", "광대"],
+      14: ["마피아", "마피아", "마피아", "마피아", "마피아 보스", "경찰", "의사", "기자", "정치인", "연인", "연인", "군인", "도굴꾼", "광대"]
+    };
+
+    const PLAYER_COUNTS = [8, 9, 10, 11, 12, 13, 14];
+
+    let selectedCount = 10;
+    let currentDeck = [];
+    let currentIndex = 0;
+    let revealed = false;
+    let started = false;
+
+    const tabsEl = document.getElementById("tabs");
+    const roleSummaryEl = document.getElementById("roleSummary");
+    const statusTextEl = document.getElementById("statusText");
+    const drawBoxEl = document.getElementById("drawBox");
+    const startBtn = document.getElementById("startBtn");
+    const reshuffleBtn = document.getElementById("reshuffleBtn");
+    const revealBtn = document.getElementById("revealBtn");
+    const hideBtn = document.getElementById("hideBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function shuffle(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function buildTabs() {
+      tabsEl.innerHTML = "";
+      PLAYER_COUNTS.forEach((count) => {
+        const btn = document.createElement("button");
+        btn.className = `tab ${count === selectedCount ? "active" : ""}`;
+        btn.textContent = `${count}인`;
+        btn.addEventListener("click", () => {
+          selectedCount = count;
+          started = false;
+          currentDeck = [];
+          currentIndex = 0;
+          revealed = false;
+          buildTabs();
+          renderSummary();
+          resetBoard();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function expandNeutral(roles) {
+      return [...roles];
+    }
+
+    function countRoles(roles) {
+      const counts = {};
+      roles.forEach((role) => {
+        counts[role] = (counts[role] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function renderSummary() {
+      const baseRoles = SETUPS[selectedCount];
+      const previewRoles = [...baseRoles];
+      const counts = countRoles(previewRoles);
+      roleSummaryEl.innerHTML = "";
+      Object.entries(counts).forEach(([role, count]) => {
+        const li = document.createElement("li");
+        li.textContent = `${role} ${count}명`;
+        roleSummaryEl.appendChild(li);
+      });
+    }
+
+    function resetBoard() {
+      statusTextEl.textContent = "아직 시작 전";
+      drawBoxEl.innerHTML = `<div class="hidden-card">인원수를 선택한 뒤<br>직업뽑기 시작을 눌러줘</div>`;
+      revealBtn.disabled = true;
+      hideBtn.disabled = true;
+      nextBtn.disabled = true;
+    }
+
+    function showHiddenState() {
+      if (!started) {
+        resetBoard();
+        return;
+      }
+
+      if (currentIndex >= currentDeck.length) {
+        statusTextEl.textContent = "모든 직업 확인 완료";
+        drawBoxEl.innerHTML = `
+          <div class="done">
+            <div class="badge">완료</div><br>
+            모든 사람이 직업을 확인했다.<br>
+            이제 사회자가 게임을 시작하면 된다.
+          </div>
+        `;
+        revealBtn.disabled = true;
+        hideBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      statusTextEl.textContent = `${currentIndex + 1}번째 사람 차례 / 총 ${currentDeck.length}명`;
+      drawBoxEl.innerHTML = `
+        <div class="hidden-card">
+          다른 사람이 안 보이게 폰을 들고<br>
+          <b>내 직업 확인</b> 버튼을 눌러줘
+        </div>
+      `;
+      revealBtn.disabled = false;
+      hideBtn.disabled = true;
+      nextBtn.disabled = true;
+      revealed = false;
+    }
+
+    function startGame() {
+      const baseRoles = SETUPS[selectedCount];
+      const roles = expandNeutral(baseRoles);
+      currentDeck = shuffle(roles);
+      currentIndex = 0;
+      started = true;
+      revealed = false;
+      showHiddenState();
+    }
+
+    function revealRole() {
+      if (!started || currentIndex >= currentDeck.length || revealed) return;
+      const role = currentDeck[currentIndex];
+      const desc = ROLE_INFO[role] || "설명이 아직 없는 직업이다.";
+      drawBoxEl.innerHTML = `
+        <div class="badge">${currentIndex + 1}번째 사람</div>
+        <div class="role-label">당신의 직업</div>
+        <div class="role-name">${role}</div>
+        <div class="role-desc">${desc}</div>
+      `;
+      revealed = true;
+      revealBtn.disabled = true;
+      hideBtn.disabled = false;
+      nextBtn.disabled = true;
+    }
+
+    function hideRole() {
+      if (!revealed) return;
+      drawBoxEl.innerHTML = `
+        <div class="hidden-card">
+          직업이 다시 가려졌다.<br>
+          이제 폰을 다음 사람에게 넘기면 된다.
+        </div>
+      `;
+      hideBtn.disabled = true;
+      nextBtn.disabled = false;
+    }
+
+    function nextPlayer() {
+      currentIndex += 1;
+      showHiddenState();
+    }
+
+    startBtn.addEventListener("click", startGame);
+    reshuffleBtn.addEventListener("click", startGame);
+    revealBtn.addEventListener("click", revealRole);
+    hideBtn.addEventListener("click", hideRole);
+    nextBtn.addEventListener("click", nextPlayer);
+
+    buildTabs();
+    renderSummary();
+    resetBoard();
+  </script>
+</body>
+</html>
